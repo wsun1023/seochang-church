@@ -31,7 +31,7 @@
                     임시 비밀번호: <code id="tempPasswordVal" class="fs-6 fw-bold text-danger px-2 py-1 bg-white rounded border border-warning" th:text="${tempPassword}">sc7mK9#x</code>
                     <button type="button" class="btn btn-sm btn-outline-dark ms-2 py-0 px-2" onclick="navigator.clipboard.writeText(document.getElementById('tempPasswordVal').innerText); alert('임시 비밀번호가 클립보드에 복사되었습니다.');"><i class="bi bi-clipboard me-1"></i>복사</button>
                 </p>
-                <small class="text-muted">※ 신자분께 위 임시 비밀번호를 전달해 주세요. 로그인 후 비밀번호를 즉시 변경하도록 안내하시기 바랍니다.</small>
+                <small class="text-muted">※ 신자분께 위 임시 비밀번호를 전달해 주세요. 임시 비밀번호로 로그인하면 바로 새 비밀번호를 정하는 화면이 나타납니다.</small>
             </div>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -71,6 +71,7 @@
                             <span th:if="${user.delYn == 'Y'}" class="badge bg-secondary">삭제됨</span>
                             <span th:if="${user.delYn == 'N' && user.approved}" class="badge bg-success">승인됨</span>
                             <span th:if="${user.delYn == 'N' && !user.approved}" class="badge bg-danger">대기중</span>
+                            <span th:if="${user.delYn == 'N' && user.passwordChangeRequired}" class="badge bg-warning text-dark" title="임시 비밀번호 발급 후 아직 새 비밀번호로 바꾸지 않음"><i class="bi bi-key-fill"></i> 비번 변경 대기</span>
                         </td>
                         <td class="text-center">
                             <form th:if="${user.delYn == 'N'}" th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post" class="d-inline-flex align-items-center"><input type="hidden" name="_csrf" th:value="${csrfToken}">
@@ -123,6 +124,7 @@
                             <span th:if="${user.delYn == 'Y'}" class="badge bg-secondary">삭제됨</span>
                             <span th:if="${user.delYn == 'N' && user.approved}" class="badge bg-success">승인됨</span>
                             <span th:if="${user.delYn == 'N' && !user.approved}" class="badge bg-danger">대기중</span>
+                            <span th:if="${user.delYn == 'N' && user.passwordChangeRequired}" class="badge bg-warning text-dark" title="임시 비밀번호 발급 후 아직 새 비밀번호로 바꾸지 않음"><i class="bi bi-key-fill"></i> 비번 변경 대기</span>
                         </div>
                     </div>
                     

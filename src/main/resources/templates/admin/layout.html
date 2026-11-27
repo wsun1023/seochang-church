@@ -61,6 +61,9 @@
                     <a href="/admin/calendar" th:classappend="${#strings.startsWith(adminPath, '/admin/calendar') ? 'active' : ''}" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/calendar') ? 'page' : null}">
                         <i class="bi bi-calendar-event-fill"></i> 일정 관리
                     </a>
+                    <a href="/admin/about" th:classappend="${#strings.startsWith(adminPath, '/admin/about') ? 'active' : ''}" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/about') ? 'page' : null}">
+                        <i class="bi bi-building"></i> 성당 소개 관리
+                    </a>
                     <p class="sidebar-group-label">내 계정</p>
                     <a href="/admin/profile" th:classappend="${adminPath == '/admin/profile' ? 'active' : ''}" th:attr="aria-current=${adminPath == '/admin/profile' ? 'page' : null}"><i class="bi bi-person-gear"></i> 내 회원정보 수정</a>
                 </nav>
@@ -81,7 +84,13 @@
                         <form th:action="@{/logout}" method="post"><input type="hidden" name="_csrf" th:value="${csrfToken}"><button type="submit" class="admin-logout" aria-label="로그아웃" title="로그아웃"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button></form>
                     </div>
                 </header>
-                <div class="admin-workspace"><div th:replace="${content}"></div></div>
+                <div class="admin-workspace">
+                    <div th:if="${passwordChanged}" class="alert alert-success alert-dismissible fade show border-0 rounded-3 mb-4" role="status">
+                        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>새 비밀번호로 변경되었습니다. 다음 로그인부터 새 비밀번호를 사용하세요.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="닫기"></button>
+                    </div>
+                    <div th:replace="${content}"></div>
+                </div>
             </main>
     </div>
     

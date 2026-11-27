@@ -11,7 +11,7 @@
     <style>
         /* Global Navbar Style (PC & Mobile fallback) */
         .custom-navbar {
-            background: rgba(15, 23, 42, 0.9) !important;
+            background: rgba(15, 23, 42, 0.97) !important;
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -34,6 +34,33 @@
         
         .navbar .nav-link:hover, .navbar .nav-link.active {
             color: #F59E0B !important;
+        }
+
+        /* 활성 메뉴 알약 배경을 공통 프래그먼트에 둬서 모든 페이지에서 같은 모양이 되도록 함 */
+        @media (min-width: 992px) {
+            .navbar .nav-link {
+                margin: 0 6px;
+                border-radius: 20px;
+            }
+            .navbar .nav-link:hover, .navbar .nav-link.active {
+                background: rgba(217, 119, 6, 0.25);
+            }
+        }
+
+        /* 내용이 짧은 페이지에서도 푸터가 화면 하단에 붙도록 함 */
+        body:has(> .custom-navbar) {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        body:has(> .custom-navbar) > * {
+            flex-shrink: 0;
+        }
+        body:has(> .custom-navbar) > :is(.container, main, header, section, footer) {
+            width: 100%;
+        }
+        body:has(> .custom-navbar) > :has(+ footer) {
+            flex-grow: 1;
         }
 
         @media (max-width: 991.98px) {
@@ -243,6 +270,14 @@
             </ul>
         </div>
     </div>
+    <!-- 임시 비밀번호 변경 완료 안내 (변경 직후 한 번만 표시) -->
+    <div th:if="${passwordChanged}" class="position-fixed start-50 translate-middle-x px-3" style="top: 84px; z-index: 1080; width: min(100%, 440px);">
+        <div class="alert alert-success alert-dismissible fade show shadow border-0 rounded-3 mb-0" role="status">
+            <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>새 비밀번호로 변경되었습니다. 다음 로그인부터 새 비밀번호를 사용하세요.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="닫기"></button>
+        </div>
+    </div>
+
     <!-- PWA Install Script with early beforeinstallprompt capture -->
     <script>
         window.__pwaPrompt = window.__pwaPrompt || null;

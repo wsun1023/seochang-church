@@ -72,8 +72,8 @@ public class FileStorageService {
         if (files != null) files.stream().filter(f -> !f.isEmpty()).forEach(f -> validateFile(f, false));
     }
     public String store(MultipartFile file, String module) {
-        validateFile(file, "editor".equals(module) || "banner".equals(module));
-        if (!Set.of("board", "notice", "gallery", "editor", "banner").contains(module)) throw invalid("잘못된 업로드 경로입니다.");
+        validateFile(file, Set.of("editor", "banner", "about").contains(module));
+        if (!Set.of("board", "notice", "gallery", "editor", "banner", "about").contains(module)) throw invalid("잘못된 업로드 경로입니다.");
         String name = module + "/" + (image(file) ? "img/" : "file/") + UUID.randomUUID() + "." + (image(file) ? "jpg" : extension(file));
         Path destination = resolve(name);
         try {

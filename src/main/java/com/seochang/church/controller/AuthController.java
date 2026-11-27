@@ -47,6 +47,13 @@ public class AuthController {
             request.changeSessionId();
             session.setAttribute("loginUser", user);
             String target = sanitizeRedirectUrl(redirectUrl);
+            if (user.isPasswordChangeRequired()) {
+                // 임시 비밀번호로 로그인: 새 비밀번호부터 정하고, 끝나면 원래 가려던 곳으로 보낸다.
+                if (target != null && !target.equals("/")) {
+                    redirectAttributes.addAttribute("redirectUrl", target);
+                }
+                return "redirect:/password/change";
+            }
             return "redirect:" + (target != null ? target : "/");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());

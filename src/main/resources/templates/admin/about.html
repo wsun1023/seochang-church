@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout(~{::content})}">
+<head><title>성당 소개 관리</title></head>
+<body>
+<div th:fragment="content">
+    <style>
+        .about-admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .about-admin-tabs a {
+            padding: 8px 18px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff;
+            color: #475569; font-weight: 600; font-size: .9rem; text-decoration: none;
+        }
+        .about-admin-tabs a.active { background: #0f172a; border-color: #0f172a; color: #fff; }
+        .about-image-box {
+            width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; background: #f1f5f9; border: 1px dashed #cbd5e1;
+            display: flex; align-items: center; justify-content: center; overflow: hidden; color: #94a3b8; font-size: .85rem;
+        }
+        .about-image-box img { width: 100%; height: 100%; object-fit: cover; }
+        .about-image-box.portrait { aspect-ratio: 3 / 4; }
+        .about-row { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+        .about-row + .about-row { margin-top: 8px; }
+        .about-row .row-handle { color: #94a3b8; font-weight: 700; min-width: 24px; padding-top: 8px; text-align: center; }
+        .about-row .row-title { flex: 0 0 140px; }
+        .about-row .row-desc { flex: 1 1 auto; min-width: 0; }
+        .about-row .row-actions { display: flex; gap: 4px; flex-shrink: 0; }
+        .about-row .row-actions .btn { width: 36px; height: 38px; padding: 0; }
+        .about-rows-empty { padding: 28px; text-align: center; color: #94a3b8; border: 1px dashed #cbd5e1; border-radius: 12px; }
+        @media (max-width: 767.98px) {
+            .about-row { flex-wrap: wrap; }
+            .about-row .row-handle { display: none; }
+            .about-row .row-title { flex: 1 1 100%; }
+            .about-row .row-desc { flex: 1 1 calc(100% - 124px); }
+        }
+    </style>
+
+    <div class="page-header">
+        <div>
+            <h2 class="page-title"><i class="bi bi-building me-2"></i> 성당 소개 관리</h2>
+            <p class="admin-subtitle">본당개요, 연혁, 신부님 소개, 구역 안내를 수정합니다. 저장하면 성당 소개 페이지에 바로 반영됩니다.</p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill" th:href="@{/about(tab=${activeTab})}" target="_blank" rel="noopener">
+            <i class="bi bi-box-arrow-up-right me-1"></i> 소개 페이지 보기
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show border-0 rounded-3 mb-3" role="status">
+        <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}">저장되었습니다.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="닫기"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show border-0 rounded-3 mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${errorMessage}">오류</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="닫기"></button>
+    </div>
+
+    <nav class="about-admin-tabs" aria-label="성당 소개 항목">
+        <a th:href="@{/admin/about(tab='overview')}" th:classappend="${activeTab == 'overview'} ? 'active'" th:attr="aria-current=${activeTab == 'overview'} ? 'page' : null">본당개요</a>
+        <a th:href="@{/admin/about(tab='history')}" th:classappend="${activeTab == 'history'} ? 'active'" th:attr="aria-current=${activeTab == 'history'} ? 'page' : null">본당연혁</a>
+        <a th:href="@{/admin/about(tab='priest')}" th:classappend="${activeTab == 'priest'} ? 'active'" th:attr="aria-current=${activeTab == 'priest'} ? 'page' : null">우리 신부님</a>
+        <a th:href="@{/admin/about(tab='sector')}" th:classappend="${activeTab == 'sector'} ? 'active'" th:attr="aria-current=${activeTab == 'sector'} ? 'page' : null">구역소개</a>
+    </nav>
+
+    <!-- 1. 본당개요 -->
+    <form th:if="${activeTab == 'overview'}" class="admin-card" th:action="@{/admin/about/overview}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <label class="form-label fw-semibold">성당 전경 사진</label>
+                <div class="about-image-box mb-2" data-image-preview>
+                    <img th:if="${profile.overviewImageUrl}" th:src="${profile.overviewImageUrl}" alt="현재 성당 전경 사진">
+                    <span th:unless="${profile.overviewImageUrl}">등록된 사진이 없습니다</span>
+                </div>
+                <input class="form-control" type="file" name="imageFile" accept="image/*" data-image-input>
+                <div class="form-text">JPG·PNG 등 이미지, 10MB 이하. 가로 사진을 권장합니다.</div>
+                <div class="form-check mt-2" th:if="${profile.overviewImageUrl}">
+                    <input class="form-check-input" type="checkbox" name="removeImage" value="true" id="overviewRemoveImage">
+                    <label class="form-check-label small" for="overviewRemoveImage">현재 사진 삭제</label>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="patronSaint">주보성인</label>
+                    <input class="form-control" id="patronSaint" name="patronSaint" maxlength="100" th:value="${profile.patronSaint}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="address">본당 주소</label>
+                    <input class="form-control" id="address" name="address" maxlength="200" th:value="${profile.address}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="foundedDate">설립일</label>
+                    <input class="form-control" id="foundedDate" name="foundedDate" maxlength="50" placeholder="예: 2006년 12월 4일" th:value="${profile.foundedDate}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="overviewIntro">본당 소개글 <span class="text-muted fw-normal">(선택)</span></label>
+                    <textarea class="form-control" id="overviewIntro" name="overviewIntro" rows="5" maxlength="3000" th:text="${profile.overviewIntro}" placeholder="사진 아래에 표시할 소개글을 입력하세요. 비워두면 표시하지 않습니다."></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check-lg me-1"></i> 저장</button>
+        </div>
+    </form>
+
+    <!-- 2. 본당연혁 -->
+    <form th:if="${activeTab == 'history'}" class="admin-card" th:action="@{/admin/about/history}" method="post" data-rows-form>
+        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+        <p class="text-muted small mb-3">위에서부터 순서대로 표시됩니다. 화살표로 순서를 바꿀 수 있어요.</p>
+        <div data-rows>
+            <div class="about-row" th:each="item : ${histories}" data-row>
+                <span class="row-handle" data-row-number></span>
+                <input class="form-control row-title" data-field="title" maxlength="20" placeholder="연도 (예: 2015)" th:value="${item.eventYear}" aria-label="연도">
+                <input class="form-control row-desc" data-field="description" maxlength="300" placeholder="내용 (예: 새 성전 봉헌식)" th:value="${item.description}" aria-label="연혁 내용">
+                <div class="row-actions">
+                    <button type="button" class="btn btn-outline-secondary" data-move="up" aria-label="위로 이동"><i class="bi bi-arrow-up"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" data-move="down" aria-label="아래로 이동"><i class="bi bi-arrow-down"></i></button>
+                    <button type="button" class="btn btn-outline-danger" data-remove aria-label="삭제"><i class="bi bi-trash"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="about-rows-empty" data-rows-empty hidden>등록된 연혁이 없습니다. 아래 버튼으로 추가하세요.</div>
+        <template data-row-template>
+            <div class="about-row" data-row>
+                <span class="row-handle" data-row-number></span>
+                <input class="form-control row-title" data-field="title" maxlength="20" placeholder="연도 (예: 2015)" aria-label="연도">
+                <input class="form-control row-desc" data-field="description" maxlength="300" placeholder="내용 (예: 새 성전 봉헌식)" aria-label="연혁 내용">
+                <div class="row-actions">
+                    <button type="button" class="btn btn-outline-secondary" data-move="up" aria-label="위로 이동"><i class="bi bi-arrow-up"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" data-move="down" aria-label="아래로 이동"><i class="bi bi-arrow-down"></i></button>
+                    <button type="button" class="btn btn-outline-danger" data-remove aria-label="삭제"><i class="bi bi-trash"></i></button>
+                </div>
+            </div>
+        </template>
+        <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+            <button type="button" class="btn btn-outline-dark rounded-pill" data-add-row><i class="bi bi-plus-lg me-1"></i> 연혁 추가</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check-lg me-1"></i> 저장</button>
+        </div>
+    </form>
+
+    <!-- 3. 우리 신부님 -->
+    <form th:if="${activeTab == 'priest'}" class="admin-card" th:action="@{/admin/about/priest}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <label class="form-label fw-semibold">신부님 사진</label>
+                <div class="about-image-box portrait mb-2" data-image-preview>
+                    <img th:if="${profile.priestImageUrl}" th:src="${profile.priestImageUrl}" alt="현재 신부님 사진">
+                    <span th:unless="${profile.priestImageUrl}">등록된 사진이 없습니다</span>
+                </div>
+                <input class="form-control" type="file" name="imageFile" accept="image/*" data-image-input>
+                <div class="form-text">세로 사진(3:4)을 권장합니다. 10MB 이하.</div>
+                <div class="form-check mt-2" th:if="${profile.priestImageUrl}">
+                    <input class="form-check-input" type="checkbox" name="removeImage" value="true" id="priestRemoveImage">
+                    <label class="form-check-label small" for="priestRemoveImage">현재 사진 삭제</label>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="priestName">성함 및 직함</label>
+                    <input class="form-control" id="priestName" name="priestName" maxlength="100" placeholder="예: 홍길동 바오로 주임신부님" th:value="${profile.priestName}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="priestFeastDay">영명축일</label>
+                    <input class="form-control" id="priestFeastDay" name="priestFeastDay" maxlength="50" placeholder="예: 6월 29일" th:value="${profile.priestFeastDay}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="priestMessage">인사말</label>
+                    <textarea class="form-control" id="priestMessage" name="priestMessage" rows="9" maxlength="3000" th:text="${profile.priestMessage}"></textarea>
+                    <div class="form-text">줄바꿈은 그대로 표시됩니다.</div>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check-lg me-1"></i> 저장</button>
+        </div>
+    </form>
+
+    <!-- 4. 구역소개 -->
+    <form th:if="${activeTab == 'sector'}" class="admin-card" th:action="@{/admin/about/sector}" method="post" data-rows-form>
+        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+        <div class="mb-4">
+            <label class="form-label fw-semibold" for="sectorIntro">구역 안내문</label>
+            <textarea class="form-control" id="sectorIntro" name="intro" rows="3" maxlength="1000" th:text="${profile.sectorIntro}"></textarea>
+        </div>
+        <label class="form-label fw-semibold">구역 목록</label>
+        <p class="text-muted small mb-3">구역 이름은 필수, 설명(담당 지역·구역장 등)은 선택입니다.</p>
+        <div data-rows>
+            <div class="about-row" th:each="item : ${sectors}" data-row>
+                <span class="row-handle" data-row-number></span>
+                <input class="form-control row-title" data-field="title" maxlength="50" placeholder="이름 (예: 1구역)" th:value="${item.name}" aria-label="구역 이름">
+                <input class="form-control row-desc" data-field="description" maxlength="500" placeholder="설명 (예: 서창동 ○○아파트)" th:value="${item.description}" aria-label="구역 설명">
+                <div class="row-actions">
+                    <button type="button" class="btn btn-outline-secondary" data-move="up" aria-label="위로 이동"><i class="bi bi-arrow-up"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" data-move="down" aria-label="아래로 이동"><i class="bi bi-arrow-down"></i></button>
+                    <button type="button" class="btn btn-outline-danger" data-remove aria-label="삭제"><i class="bi bi-trash"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="about-rows-empty" data-rows-empty hidden>등록된 구역이 없습니다. 아래 버튼으로 추가하세요.</div>
+        <template data-row-template>
+            <div class="about-row" data-row>
+                <span class="row-handle" data-row-number></span>
+                <input class="form-control row-title" data-field="title" maxlength="50" placeholder="이름 (예: 1구역)" aria-label="구역 이름">
+                <input class="form-control row-desc" data-field="description" maxlength="500" placeholder="설명 (예: 서창동 ○○아파트)" aria-label="구역 설명">
+                <div class="row-actions">
+                    <button type="button" class="btn btn-outline-secondary" data-move="up" aria-label="위로 이동"><i class="bi bi-arrow-up"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" data-move="down" aria-label="아래로 이동"><i class="bi bi-arrow-down"></i></button>
+                    <button type="button" class="btn btn-outline-danger" data-remove aria-label="삭제"><i class="bi bi-trash"></i></button>
+                </div>
+            </div>
+        </template>
+        <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+            <button type="button" class="btn btn-outline-dark rounded-pill" data-add-row><i class="bi bi-plus-lg me-1"></i> 구역 추가</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check-lg me-1"></i> 저장</button>
+        </div>
+    </form>
+
+    <script>
+        (function () {
+            // 사진 선택 시 미리보기
+            document.querySelectorAll('[data-image-input]').forEach(function (input) {
+                input.addEventListener('change', function () {
+                    var box = input.closest('[class*="col-"]').querySelector('[data-image-preview]');
+                    var file = input.files && input.files[0];
+                    if (!box || !file) return;
+                    var img = document.createElement('img');
+                    img.alt = '새로 선택한 사진 미리보기';
+                    img.src = URL.createObjectURL(file);
+                    box.replaceChildren(img);
+                });
+            });
+
+            // 연혁/구역 목록 편집: 추가·삭제·순서 이동, 저장 시 rows[i].필드 이름 부여
+            document.querySelectorAll('[data-rows-form]').forEach(function (form) {
+                var list = form.querySelector('[data-rows]');
+                var empty = form.querySelector('[data-rows-empty]');
+                var template = form.querySelector('[data-row-template]');
+
+                function refresh() {
+                    var rows = list.querySelectorAll('[data-row]');
+                    rows.forEach(function (row, i) {
+                        row.querySelector('[data-row-number]').textContent = i + 1;
+                        row.querySelector('[data-move="up"]').disabled = i === 0;
+                        row.querySelector('[data-move="down"]').disabled = i === rows.length - 1;
+                    });
+                    empty.hidden = rows.length > 0;
+                }
+
+                form.querySelector('[data-add-row]').addEventListener('click', function () {
+                    list.appendChild(template.content.cloneNode(true));
+                    refresh();
+                    list.lastElementChild.querySelector('input').focus();
+                });
+
+                list.addEventListener('click', function (event) {
+                    var button = event.target.closest('button');
+                    if (!button) return;
+                    var row = button.closest('[data-row]');
+                    if (button.hasAttribute('data-remove')) {
+                        row.remove();
+                    } else if (button.dataset.move === 'up' && row.previousElementSibling) {
+                        list.insertBefore(row, row.previousElementSibling);
+                    } else if (button.dataset.move === 'down' && row.nextElementSibling) {
+                        list.insertBefore(row.nextElementSibling, row);
+                    }
+                    refresh();
+                });
+
+                form.addEventListener('submit', function () {
+                    list.querySelectorAll('[data-row]').forEach(function (row, i) {
+                        row.querySelectorAll('[data-field]').forEach(function (input) {
+                            input.name = 'rows[' + i + '].' + input.dataset.field;
+                        });
+                    });
+                });
+
+                refresh();
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

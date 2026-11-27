@@ -113,11 +113,12 @@
             }
         }
 
+        /* 배너 이미지(포스터 문구)를 가리지 않도록 하단 인디케이터 위에 배치 */
         .hero-btns-overlay {
             position: absolute;
-            top: 50%;
+            bottom: 56px;
             left: 50%;
-            transform: translate(-50%, -50%);
+            transform: translateX(-50%);
             z-index: 10;
             display: flex;
             gap: 14px;
@@ -139,9 +140,7 @@
 
         @media (max-width: 767.98px) {
             .hero-btns-overlay {
-                top: 60%;
-                flex-direction: column;
-                align-items: center;
+                bottom: 40px;
                 gap: 8px;
             }
             .hero-btns-overlay .btn {
@@ -171,6 +170,7 @@
 
         .btn-outline-custom {
             border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(15, 23, 42, 0.45);
             color: #FFFFFF;
             font-weight: 500;
             padding: 12px 28px;
@@ -229,7 +229,6 @@
             }
             .missa-card {
                 padding: 1.25rem !important;
-                margin-bottom: 1.25rem !important;
             }
             footer {
                 text-align: center !important;
@@ -276,7 +275,6 @@
             border-radius: 20px;
             padding: 2.5rem;
             box-shadow: 0 10px 40px rgba(0,0,0,0.03);
-            margin-bottom: 2rem;
             transition: all 0.3s ease;
             border: 1px solid rgba(0,0,0,0.02);
         }
@@ -669,9 +667,9 @@
             </div>
         </div>
 
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <div class="missa-card">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="missa-card h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                             <span class="missa-badge mb-2 d-inline-block">Weekend Missa</span>
@@ -686,7 +684,7 @@
                                     <td><span class="d-inline-block">오후 6:00 (초등부·중고등부)</span></td>
                                 </tr>
                                 <tr>
-                                    <td class="fw-semibold text-secondary text-nowrap">주일 미사</td>
+                                    <td class="fw-semibold text-secondary text-nowrap">주일</td>
                                     <td>
                                         <span class="d-inline-block">오전 8:00</span><br>
                                         <strong class="d-inline-block">오전 10:00 (교중미사)</strong><br>
@@ -697,8 +695,10 @@
                         </table>
                     </div>
                 </div>
+            </div>
 
-                <div class="missa-card">
+            <div class="col-lg-6">
+                <div class="missa-card h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                             <span class="missa-badge mb-2 d-inline-block">Weekday Missa</span>

@@ -130,17 +130,24 @@
             border-bottom: 2px solid #F1F5F9;
         }
 
-        /* Dummy content styles */
-        .dummy-img {
+        /* 관리자가 올린 사진 (성당 전경 / 신부님) */
+        .about-photo {
+            display: block;
             width: 100%;
-            height: 250px;
-            background-color: #E2E8F0;
+            max-height: 420px;
+            object-fit: cover;
             border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #94A3B8;
-            margin-bottom: 24px;
+            background-color: #E2E8F0;
+        }
+        .about-photo-portrait {
+            aspect-ratio: 3 / 4;
+            max-height: none;
+        }
+
+        /* 관리자가 입력한 줄바꿈을 그대로 표시 */
+        .about-multiline {
+            white-space: pre-line;
+            word-break: keep-all;
         }
 
         footer {
@@ -211,63 +218,50 @@
                 <!-- 1. 본당개요 -->
                 <div th:if="${activeTab == 'overview'}">
                     <h3 class="content-title">본당개요</h3>
-                    <div class="dummy-img">
-                        <span>[성당 전경 이미지 영역]</span>
-                    </div>
-                    <h5 class="fw-bold mb-3">주보성인</h5>
-                    <p class="text-secondary mb-4">노동자의 성 요셉</p>
-                    
-                    <h5 class="fw-bold mb-3">본당 주소</h5>
-                    <p class="text-secondary mb-4">인천광역시 남동구 장아산로199번길 16</p>
+                    <img th:if="${profile.overviewImageUrl}" th:src="${profile.overviewImageUrl}" alt="서창동성당 전경" class="about-photo mb-4">
+                    <p th:if="${profile.overviewIntro}" class="text-secondary mb-4 about-multiline" th:text="${profile.overviewIntro}">본당 소개글</p>
 
-                    <h5 class="fw-bold mb-3">설립일</h5>
-                    <p class="text-secondary mb-4">2006년 12월 4일</p>
+                    <th:block th:if="${profile.patronSaint}">
+                        <h5 class="fw-bold mb-3">주보성인</h5>
+                        <p class="text-secondary mb-4" th:text="${profile.patronSaint}">노동자의 성 요셉</p>
+                    </th:block>
+
+                    <th:block th:if="${profile.address}">
+                        <h5 class="fw-bold mb-3">본당 주소</h5>
+                        <p class="text-secondary mb-4" th:text="${profile.address}">인천광역시 남동구 장아산로199번길 16</p>
+                    </th:block>
+
+                    <th:block th:if="${profile.foundedDate}">
+                        <h5 class="fw-bold mb-3">설립일</h5>
+                        <p class="text-secondary mb-4" th:text="${profile.foundedDate}">2006년 12월 4일</p>
+                    </th:block>
                 </div>
 
                 <!-- 2. 본당연혁 -->
                 <div th:if="${activeTab == 'history'}">
                     <h3 class="content-title">본당연혁</h3>
-                    <ul class="list-group list-group-flush mb-4">
-                        <li class="list-group-item py-3">
-                            <span class="badge bg-secondary me-3">2026</span>
-                            <span class="text-secondary">새로운 성당 홈페이지 오픈</span>
-                        </li>
-                        <li class="list-group-item py-3">
-                            <span class="badge bg-secondary me-3">2026</span>
-                            <span class="text-secondary">본당 설립 20주년</span>
-                        </li>
-                        <li class="list-group-item py-3">
-                            <span class="badge bg-secondary me-3">2015</span>
-                            <span class="text-secondary">새 성전 봉헌식</span>
-                        </li>
-                        <li class="list-group-item py-3">
-                            <span class="badge bg-secondary me-3">2006</span>
-                            <span class="text-secondary">서창동성당 본당 신설 및 초대 주임신부 부임</span>
+                    <ul class="list-group list-group-flush mb-4" th:unless="${#lists.isEmpty(histories)}">
+                        <li class="list-group-item py-3 d-flex align-items-start" th:each="item : ${histories}">
+                            <span class="badge bg-secondary me-3 mt-1" th:text="${item.eventYear}">2015</span>
+                            <span class="text-secondary" th:text="${item.description}">새 성전 봉헌식</span>
                         </li>
                     </ul>
-                    <p class="text-muted mt-5 bg-light p-4 rounded-3 text-center">
-                        <i class="bi bi-info-circle text-primary me-2"></i>본당 연혁에 대한 상세 내용은 준비 중입니다.
+                    <p th:if="${#lists.isEmpty(histories)}" class="text-muted bg-light p-4 rounded-3 text-center">
+                        <i class="bi bi-info-circle me-2"></i>본당 연혁은 준비 중입니다.
                     </p>
                 </div>
 
                 <!-- 3. 우리 신부님 -->
                 <div th:if="${activeTab == 'priest'}">
                     <h3 class="content-title">우리 신부님</h3>
-                    <div class="row align-items-center">
-                        <div class="col-md-4">
-                            <div class="dummy-img" style="height: 300px;">
-                                <span>[신부님 사진 영역]</span>
-                            </div>
+                    <div class="row align-items-center g-4">
+                        <div class="col-md-4" th:if="${profile.priestImageUrl}">
+                            <img th:src="${profile.priestImageUrl}" th:alt="${profile.priestName != null ? profile.priestName : '주임신부님'}" class="about-photo about-photo-portrait">
                         </div>
-                        <div class="col-md-8">
-                            <h4 class="fw-bold mb-2">지병찬 요한크리소스토모 주임신부님</h4>
-                            <p class="text-muted mb-4">영명축일: 9월 13일</p>
-                            <p class="text-secondary" style="line-height: 1.8;">
-                                "항상 기뻐하십시오. 끊임없이 기도하십시오. 모든 일에 감사하십시오.<br>
-                                이것이 그리스도 예수님 안에서 여러분에게 바라시는 하느님의 뜻입니다." (1테살 5, 16-18)<br><br>
-                                서창동성당 교우 여러분 반갑습니다.<br>
-                                주님의 은총과 평화가 여러분의 가정에 늘 함께하시기를 기도합니다.
-                            </p>
+                        <div th:class="${profile.priestImageUrl != null} ? 'col-md-8' : 'col-12'">
+                            <h4 class="fw-bold mb-2" th:if="${profile.priestName}" th:text="${profile.priestName}">주임신부님</h4>
+                            <p class="text-muted mb-4" th:if="${profile.priestFeastDay}" th:text="|영명축일: ${profile.priestFeastDay}|">영명축일</p>
+                            <p class="text-secondary about-multiline" style="line-height: 1.8;" th:if="${profile.priestMessage}" th:text="${profile.priestMessage}">인사말</p>
                         </div>
                     </div>
                 </div>
@@ -275,82 +269,21 @@
                 <!-- 4. 구역소개 -->
                 <div th:if="${activeTab == 'sector'}">
                     <h3 class="content-title">구역소개</h3>
-                    <p class="text-secondary mb-4">서창동성당은 교우들이 서로 친교를 나누고 신앙생활을 함께할 수 있도록 구역/반 모임을 운영하고 있습니다.</p>
-                    
-                    <div class="row g-3">
-                        <div class="col-md-6">
+                    <p class="text-secondary mb-4 about-multiline" th:if="${profile.sectorIntro}" th:text="${profile.sectorIntro}">구역 안내문</p>
+
+                    <div class="row g-3" th:unless="${#lists.isEmpty(sectors)}">
+                        <div class="col-md-6" th:each="sector : ${sectors}">
                             <div class="card h-100 border-0 bg-light">
                                 <div class="card-body p-4">
-                                    <h5 class="fw-bold text-dark">1구역</h5>
-                                    <p class="text-muted small">1구역</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card h-100 border-0 bg-light">
-                                <div class="card-body p-4">
-                                    <h5 class="fw-bold text-dark">2구역</h5>
-                                    <p class="text-muted small">2구역</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card h-100 border-0 bg-light">
-                                <div class="card-body p-4">
-                                    <h5 class="fw-bold text-dark">3구역</h5>
-                                    <p class="text-muted small">3구역</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card h-100 border-0 bg-light">
-                                <div class="card-body p-4">
-                                    <h5 class="fw-bold text-dark">4구역</h5>
-                                    <p class="text-muted small">4구역</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card h-100 border-0 bg-light">
-                                <div class="card-body p-4">
-                                    <h5 class="fw-bold text-dark">5구역</h5>
-                                    <p class="text-muted small">5구역</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card h-100 border-0 bg-light">
-                                <div class="card-body p-4">
-                                    <h5 class="fw-bold text-dark">6구역</h5>
-                                    <p class="text-muted small">6구역</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card h-100 border-0 bg-light">
-                                <div class="card-body p-4">
-                                    <h5 class="fw-bold text-dark">7구역</h5>
-                                    <p class="text-muted small">구역</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card h-100 border-0 bg-light">
-                                <div class="card-body p-4">
-                                    <h5 class="fw-bold text-dark">8구역</h5>
-                                    <p class="text-muted small">8구역</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card h-100 border-0 bg-light">
-                                <div class="card-body p-4">
-                                    <h5 class="fw-bold text-dark">9구역</h5>
-                                    <p class="text-muted small">9구역</p>
+                                    <h5 class="fw-bold text-dark" th:classappend="${sector.description == null} ? 'mb-0'" th:text="${sector.name}">1구역</h5>
+                                    <p class="text-muted small mb-0 about-multiline" th:if="${sector.description}" th:text="${sector.description}">구역 설명</p>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    <p th:if="${#lists.isEmpty(sectors)}" class="text-muted bg-light p-4 rounded-3 text-center">
+                        <i class="bi bi-info-circle me-2"></i>구역 안내는 준비 중입니다.
+                    </p>
                 </div>
 
             </div>

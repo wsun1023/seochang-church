@@ -76,10 +76,9 @@ public class UserService {
         if (name.isEmpty()) throw new IllegalArgumentException("이름을 입력해주세요.");
         if (!email.isEmpty() && !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) throw new IllegalArgumentException("이메일 형식을 확인해주세요.");
         if (!newPassword.isEmpty() || !confirmPassword.isEmpty()) {
-            if (!newPassword.equals(confirmPassword)) throw new IllegalArgumentException("새 비밀번호 확인이 일치하지 않습니다.");
-            if (newPassword.isBlank() || newPassword.length() < 8 || newPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
-                throw new IllegalArgumentException("새 비밀번호는 8자 이상, UTF-8 기준 72바이트 이하여야 합니다.");
+            validateNewPassword(newPassword, confirmPassword);
             user.setPassword(passwordEncoder.encode(newPassword));
+            user.setPasswordChangeRequired(false);
         }
         user.setName(name);
         user.setBaptismalName(baptismalName);
@@ -114,8 +113,34 @@ public class UserService {
         }
         String tempPassword = generateTemporaryPassword();
         user.setPassword(passwordEncoder.encode(tempPassword));
+        user.setPasswordChangeRequired(true);
         userRepository.save(user);
         return tempPassword;
+    }
+
+    /**
+     * 임시 비밀번호로 로그인한 회원이 새 비밀번호를 정한다.
+     * 로그인 직후라 현재 비밀번호는 다시 묻지 않고, 임시 비밀번호와 같은 값은 거부한다.
+     */
+    public User changeRequiredPassword(Long id, String newPassword, String confirmPassword) {
+        User user = userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
+        if (!"N".equals(user.getDelYn()) || !user.isApproved()) throw new IllegalArgumentException("사용할 수 없는 회원 계정입니다.");
+        if (!user.isPasswordChangeRequired()) throw new IllegalStateException("비밀번호 변경이 필요한 계정이 아닙니다.");
+        newPassword = newPassword == null ? "" : newPassword;
+        confirmPassword = confirmPassword == null ? "" : confirmPassword;
+        validateNewPassword(newPassword, confirmPassword);
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new IllegalArgumentException("임시 비밀번호와 다른 새 비밀번호를 입력해주세요.");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setPasswordChangeRequired(false);
+        return userRepository.save(user);
+    }
+
+    private void validateNewPassword(String newPassword, String confirmPassword) {
+        if (!newPassword.equals(confirmPassword)) throw new IllegalArgumentException("새 비밀번호 확인이 일치하지 않습니다.");
+        if (newPassword.isBlank() || newPassword.length() < 8 || newPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
+            throw new IllegalArgumentException("새 비밀번호는 8자 이상, UTF-8 기준 72바이트 이하여야 합니다.");
     }
 
     private static final String TEMP_PW_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$";

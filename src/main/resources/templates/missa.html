@@ -84,6 +84,19 @@
             margin-top: 40px;
         }
 
+        /* 사이트 공통 팔레트(남색/금색)에 맞춘 섹션 제목과 배지 */
+        .missa-section-title {
+            color: var(--primary-navy);
+        }
+        .missa-section-title i {
+            color: var(--accent-gold);
+        }
+        .missa-pill {
+            background: #FEF3C7;
+            color: #92400E;
+            font-weight: 600;
+        }
+
         @media (max-width: 767.98px) {
             .page-banner {
                 padding: 90px 0 30px !important;
@@ -123,7 +136,7 @@
                 
                 <h3 class="content-title">미사 시간표</h3>
                 
-                <h5 class="fw-bold mb-3 mt-4 text-primary"><i class="bi bi-clock-history me-2"></i>주일 미사</h5>
+                <h5 class="fw-bold mb-3 mt-4 missa-section-title"><i class="bi bi-clock-history me-2"></i>주일 미사</h5>
                 <div class="table-responsive mb-4">
                     <table class="table table-bordered text-center align-middle">
                         <thead class="table-light">
@@ -156,7 +169,7 @@
                     </table>
                 </div>
 
-                <h5 class="fw-bold mb-3 mt-5 text-primary"><i class="bi bi-calendar-week me-2"></i>평일 미사</h5>
+                <h5 class="fw-bold mb-3 mt-5 missa-section-title"><i class="bi bi-calendar-week me-2"></i>평일 미사</h5>
                 <div class="table-responsive mb-4">
                     <table class="table table-bordered text-center align-middle">
                         <thead class="table-light">
@@ -195,20 +208,20 @@
                         <div class="card border-0 bg-light h-100 shadow-sm rounded-4">
                             <div class="card-body p-4">
                                 <div class="mb-4">
-                                    <h5 class="fw-bold mb-3 text-secondary border-bottom pb-2"><i class="bi bi-people me-2"></i>주일학교</h5>
+                                    <h5 class="fw-bold mb-3 text-dark border-bottom pb-2"><i class="text-warning-emphasis bi bi-people me-2"></i>주일학교</h5>
                                     <div class="d-flex align-items-center mb-2">
-                                        <span class="badge bg-primary bg-opacity-75 rounded-pill me-3 py-2" style="width: 75px;">초등부</span>
+                                        <span class="badge missa-pill rounded-pill me-3 py-2" style="width: 75px;">초등부</span>
                                         <span class="text-dark fw-medium">토요일 오후 5시</span>
                                     </div>
                                     <div class="d-flex align-items-center">
-                                        <span class="badge bg-primary rounded-pill me-3 py-2" style="width: 75px;">중고등부</span>
+                                        <span class="badge missa-pill rounded-pill me-3 py-2" style="width: 75px;">중고등부</span>
                                         <span class="text-dark fw-medium">토요일 오후 7시</span>
                                     </div>
                                 </div>
                                 <div>
-                                    <h5 class="fw-bold mb-3 text-secondary border-bottom pb-2"><i class="bi bi-book me-2"></i>예비자교리</h5>
+                                    <h5 class="fw-bold mb-3 text-dark border-bottom pb-2"><i class="text-warning-emphasis bi bi-book me-2"></i>예비자교리</h5>
                                     <div class="d-flex align-items-center">
-                                        <span class="badge bg-success bg-opacity-75 rounded-pill me-3 py-2" style="width: 75px;">주일</span>
+                                        <span class="badge missa-pill rounded-pill me-3 py-2" style="width: 75px;">주일</span>
                                         <span class="text-dark fw-medium">오전 9시</span>
                                     </div>
                                 </div>
@@ -218,13 +231,13 @@
                     <div class="col-md-6">
                         <div class="card border-0 bg-light h-100 shadow-sm rounded-4">
                             <div class="card-body p-4">
-                                <h5 class="fw-bold mb-3 text-secondary border-bottom pb-2"><i class="bi bi-telephone me-2"></i>사무실 업무 시간</h5>
+                                <h5 class="fw-bold mb-3 text-dark border-bottom pb-2"><i class="text-warning-emphasis bi bi-telephone me-2"></i>사무실 업무 시간</h5>
                                 <div class="d-flex align-items-center mb-2">
-                                    <span class="badge bg-info text-dark bg-opacity-50 rounded-pill me-3 py-2" style="width: 75px;">화~토</span>
+                                    <span class="badge missa-pill rounded-pill me-3 py-2" style="width: 75px;">화~토</span>
                                     <span class="text-dark fw-medium">10:00 ~ 17:00</span>
                                 </div>
                                 <div class="d-flex align-items-center mb-4">
-                                    <span class="badge bg-info text-dark bg-opacity-75 rounded-pill me-3 py-2" style="width: 75px;">주일</span>
+                                    <span class="badge missa-pill rounded-pill me-3 py-2" style="width: 75px;">주일</span>
                                     <span class="text-dark fw-medium">09:00 ~ 13:00</span>
                                 </div>
                                 <div class="alert alert-danger py-2 mb-0 d-flex align-items-center border-0 bg-danger bg-opacity-10" role="alert">

@@ -37,6 +37,10 @@ public class User {
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean approved = false; // 기본값: 미승인
 
+    // 관리자가 비밀번호를 초기화하면 true. 다음 로그인 때 새 비밀번호로 바꿔야 다른 화면을 쓸 수 있다.
+    @Column(name = "password_change_required", nullable = false, columnDefinition = "boolean default false")
+    private boolean passwordChangeRequired = false;
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public User() {
@@ -159,5 +163,13 @@ public class User {
 
     public void setApproved(boolean approved) {
         this.approved = approved;
+    }
+
+    public boolean isPasswordChangeRequired() {
+        return passwordChangeRequired;
+    }
+
+    public void setPasswordChangeRequired(boolean passwordChangeRequired) {
+        this.passwordChangeRequired = passwordChangeRequired;
     }
 }
